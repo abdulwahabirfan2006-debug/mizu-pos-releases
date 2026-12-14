@@ -10,7 +10,7 @@
 <title>MIZU Owner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body>
 <form id="login" class="card" hidden>
@@ -29,17 +29,18 @@
     <button data-go="analytics" type="button"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 3 3 5-6"/></svg><span>Analytics</span></button>
     <button data-go="missed" type="button"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 8l5 5M22 8l-5 5"/></svg><span><em>Customer </em>Missed</span></button>
     <button data-go="staff" type="button"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M18 15c3 1 4 3 4 6"/></svg><span>Staff</span></button>
-    <button data-go="reports" type="button"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Reports</span></button>
     <button data-go="settings" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span>Settings</span></button>
     <div class="me"><i id="initial">M</i><small id="meName"></small></div>
   </nav>
 
   <div class="content">
     <header>
+      <i id="badge" class="badge" hidden></i>
       <div><h1 id="title">Home</h1><small id="shop">MIZU</small></div>
       <div class="chip" id="updated"></div>
       <button id="refresh" type="button" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/></svg></button>
     </header>
+    <p id="notice" class="notice" role="status" hidden></p>
 
     <section data-page="today">
       <div class="board">
@@ -50,8 +51,8 @@
         <article class="card">
           <h2>Sales trend</h2>
           <div class="big" id="trend"></div>
-          <small>Last 7 days compared to the 7 before</small>
-          <div class="wave"><svg id="wave" viewBox="0 0 280 100" preserveAspectRatio="none"><path></path><path class="old"></path></svg><div id="waveTips"></div></div>
+          <small>Last 7 days compared to the 7 before · tap a dot</small>
+          <div class="wave" id="wave"></div>
           <ul class="legend" id="legend"></ul>
         </article>
         <article class="hero">
@@ -65,14 +66,12 @@
         </article>
         <article class="team">
           <div class="stats" id="stats"></div>
-          <div class="dark">
-            <b>Last 14 days</b>
-            <div class="chart" id="chart"></div>
-          </div>
+          <div class="card night"><h2>Last 14 days</h2><div id="chart"></div></div>
         </article>
       </div>
     </section>
 
+    <div class="tabs" id="views" hidden></div>
     <div class="filters" id="filters" hidden>
       <div class="tabs" id="ranges"></div>
       <select id="month" aria-label="Month"></select>
@@ -80,54 +79,60 @@
     </div>
 
     <section data-page="analytics" hidden>
-      <div class="grid" id="heads"></div>
-      <div class="card"><h2 id="chartTitle"></h2><div class="chart ink" id="periodChart"></div></div>
-      <div class="grid plain" id="pays"></div>
-      <div class="grid plain" id="services"></div>
-      <div class="card">
-        <div class="filters">
+      <div id="salesView">
+        <div class="grid three" id="heads"></div>
+        <div class="card"><h2 id="chartTitle"></h2><div id="periodChart"></div></div>
+        <div class="grid four" id="pays"></div>
+        <div class="grid four" id="services"></div>
+        <div class="card">
           <h2 id="heatTitle">Monthly time activity</h2>
-          <div class="tabs" id="heatKind"></div>
-          <select id="heatMonth" aria-label="Activity month"></select>
+          <div class="filters">
+            <div class="tabs" id="heatKind"></div>
+            <select id="heatMonth" aria-label="Activity month"></select>
+          </div>
+          <div class="heat blue" id="salesHeat"></div>
         </div>
-        <div class="heat" id="salesHeat"></div>
+      </div>
+      <div id="investView" hidden>
+        <form class="card form" id="investForm">
+          <h2>Add investment</h2>
+          <label>Date<input id="invDate" type="date" required></label>
+          <label>Where / supplier<input id="invWhere" maxlength="500" required></label>
+          <label>Amount PKR<input id="invAmount" type="number" min="1" step="0.01" inputmode="decimal" required></label>
+          <label>Category<input id="invCategory" maxlength="100" value="Stock purchase"></label>
+          <label>Notes (optional)<input id="invNotes" maxlength="4000"></label>
+          <button>Save investment</button>
+        </form>
+        <div class="grid two" id="invHeads"></div>
+        <div class="card">
+          <div class="row2"><h2>Monthly investments</h2><select id="invYear" aria-label="Investment year"></select></div>
+          <div id="invChart"></div>
+        </div>
+        <div class="card"><h2>Recent entries</h2><div id="invList"></div></div>
       </div>
     </section>
 
     <section data-page="missed" hidden>
-      <div class="grid" id="missedHeads"></div>
-      <div class="card"><h2>Hourly misses</h2><div class="chart ink" id="missedHours"></div>
-        <p class="keys"><i></i>Not in stock<i class="mid"></i>Price is high<i class="light"></i>Not interested</p></div>
-      <div class="card"><h2 id="missedHeatTitle">Time activity</h2><div class="heat" id="missedHeat"></div></div>
+      <div class="grid five" id="missedHeads"></div>
+      <div class="card"><h2 id="missedChartTitle">Hourly misses</h2><div id="missedChart"></div>
+        <p class="keys"><i class="m0"></i>Not in stock<i class="m1"></i>Price is high<i class="m2"></i>Not interested</p></div>
+      <div class="card"><h2 id="missedHeatTitle">Time activity</h2><div class="heat maroon" id="missedHeat"></div></div>
+      <h2 id="missedListTitle">Requested items</h2>
       <ul id="missed"></ul>
     </section>
 
     <section data-page="staff" hidden>
       <div class="tabs" id="staffTabs"></div>
-      <div class="filters">
-        <select id="person" aria-label="Employee"></select>
-        <div class="tabs" id="spans"></div>
-        <input id="staffDay" type="date" aria-label="Date">
-        <input id="staffTo" type="date" aria-label="To date">
-      </div>
       <div id="staffBody"></div>
     </section>
 
-    <section data-page="reports" hidden>
-      <div class="card"><table><thead><tr><th>Date</th><th>Bills</th><th>Sale</th></tr></thead><tbody id="rows"></tbody></table></div>
-    </section>
-
     <section data-page="settings" hidden>
-      <ul>
-        <li><span>Signed in</span><b id="who"></b></li>
-        <li><span>Shop</span><b id="shopName"></b></li>
-        <li><span>Plan</span><b id="plan"></b></li>
-      </ul>
-      <button id="logout" type="button">Sign out</button>
+      <div class="tabs scroll" id="settingTabs"></div>
+      <div id="settingBody"></div>
     </section>
   </div>
 </main>
 <div id="tip" role="tooltip" hidden></div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
