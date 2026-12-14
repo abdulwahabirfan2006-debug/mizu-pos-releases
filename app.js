@@ -54,17 +54,21 @@ function cards(into, t) {
 
 function show() {
   signedIn();
-  if (session) $("who").textContent = session.email;
+  if (session) {
+    $("who").textContent = $("meName").textContent = session.email;
+    $("initial").textContent = session.email[0].toUpperCase();
+  }
   if (!report) { $("updated").textContent = "No data yet. Open MIZU POS on the shop PC while online."; return; }
   const data = report.data, days = data.days || [], today = days[0] || {};
   $("shop").textContent = $("shopName").textContent = data.shop || "MIZU";
   $("updated").textContent = "Shop PC updated " + new Date(report.updated_at).toLocaleString();
   // "Today" is the newest day the shop PC sent; say so when that is not the current date in Pakistan.
   const now = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
-  document.querySelector(".hero small").textContent = today.k === now ? "Today's sale" : "Sale on " + today.k;
+  $("netLabel").textContent = today.k === now ? "Today's sale" : "Sale on " + today.k;
+  $("day").textContent = today.k || "";
   $("net").textContent = money(today.net);
   $("bills").textContent = (today.bills || 0) + " bills";
-  cards($("todayCards"), today);
+  overview(days);
   const last = days.slice(0, 14).reverse(), top = Math.max(1, ...last.map(d => d.net));
   $("chart").replaceChildren(...last.map(d => {
     const column = el("div"), bar = el("i");
@@ -81,6 +85,30 @@ function show() {
     item.append(left, el("b", m.price == null ? "" : money(m.price)));
     return item;
   }) : [el("li", "No missed customers saved.")]));
+  $("latest").replaceChildren(...(missed.length ? missed.slice(0, 4).map(m => el("li", m.item || m.reason)) : [el("li", "Nothing yet")]));
+}
+
+const sum = (rows, key) => rows.reduce((total, r) => total + Number(r[key] || 0), 0);
+
+function overview(days) {
+  const today = days[0] || {}, parts = [["Cash", "cash"], ["Card", "card"], ["Online", "online"], ["Unclassified", "other"], ["Discounts", "discount"]];
+  const top = Math.max(1, ...parts.map(([, key]) => Number(today[key] || 0)));
+  $("flow").replaceChildren(...parts.map(([name, key]) => {
+    const row = el("div", undefined, "row"), track = el("div", undefined, "track"), bar = el("div", money(today[key]), "bar");
+    bar.style.width = Math.max(0, Number(today[key] || 0) / top * 100) + "%";
+    track.append(bar); row.append(el("span", name), track);
+    return row;
+  }));
+  const week = days.slice(0, 7), before = days.slice(7, 14), old = sum(before, "net");
+  $("trend").textContent = old > 0 ? ((sum(week, "net") - old) / old * 100).toFixed(1) + "%" : "—";
+  const peak = Math.max(1, ...days.slice(0, 14).map(d => d.net));
+  const line = rows => rows.slice().reverse().map((d, i) => (i ? "L" : "M") + (i * 280 / 6).toFixed(1) + " " + (94 - d.net / peak * 88).toFixed(1)).join(" ");
+  const paths = $("wave").querySelectorAll("path");
+  paths[0].setAttribute("d", line(week)); paths[1].setAttribute("d", line(before));
+  $("legend").replaceChildren(...parts.slice(0, 3).map(([name, key]) => { const item = el("li"); item.append(el("span", name), el("b", money(sum(week, key)))); return item; }));
+  const month = days.slice(0, 30), bills = sum(month, "bills");
+  $("stats").replaceChildren(...[["30 day sale", money(sum(month, "net"))], ["30 day bills", String(bills)], ["Average bill", money(bills ? sum(month, "net") / bills : 0)]]
+    .map(([name, value]) => { const box = el("div"); box.append(el("small", name), el("b", value)); return box; }));
 }
 
 function showRange() {
@@ -92,9 +120,9 @@ function showRange() {
   const total = {};
   for (const key of ["net", "cash", "card", "online", "other", "discount", "bills"]) total[key] = rows.reduce((sum, r) => sum + r[key], 0);
   cards($("rangeCards"), total);
-  const sum = el("div", undefined, "card");
-  sum.append(el("small", "Total sale"), el("b", money(total.net)));
-  $("rangeCards").prepend(sum);
+  const whole = el("div", undefined, "card");
+  whole.append(el("small", "Total sale"), el("b", money(total.net)));
+  $("rangeCards").prepend(whole);
   $("rows").replaceChildren(...rows.filter(r => monthly ? r.bills || r.net : true).map(r => {
     const tr = el("tr");
     tr.append(el("td", r.k), el("td", String(r.bills)), el("td", money(r.net)));
@@ -104,6 +132,7 @@ function showRange() {
 }
 
 function go(page) {
+  $("title").textContent = { today: "Management", reports: "Reports", missed: "Customer missed", settings: "Settings" }[page];
   for (const section of document.querySelectorAll("section")) section.hidden = section.dataset.page !== page;
   for (const button of document.querySelectorAll("nav button")) button.classList.toggle("on", button.dataset.go === page);
 }
