@@ -10,7 +10,7 @@
 <title>MIZU Owner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <form id="login" class="card" hidden>
@@ -27,8 +27,9 @@
     <div class="brand"><img src="icon.svg" alt=""><b>MIZU</b></div>
     <button data-go="today" type="button"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
     <button data-go="analytics" type="button"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 3 3 5-6"/></svg><span>Analytics</span></button>
+    <button data-go="missed" type="button"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 8l5 5M22 8l-5 5"/></svg><span><em>Customer </em>Missed</span></button>
+    <button data-go="staff" type="button"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M18 15c3 1 4 3 4 6"/></svg><span>Staff</span></button>
     <button data-go="reports" type="button"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Reports</span></button>
-    <button data-go="missed" type="button"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 8l5 5M22 8l-5 5"/></svg><span>Customer Missed</span></button>
     <button data-go="settings" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span>Settings</span></button>
     <div class="me"><i id="initial">M</i><small id="meName"></small></div>
   </nav>
@@ -50,7 +51,7 @@
           <h2>Sales trend</h2>
           <div class="big" id="trend"></div>
           <small>Last 7 days compared to the 7 before</small>
-          <svg id="wave" viewBox="0 0 280 100" preserveAspectRatio="none"><path></path><path class="old"></path></svg>
+          <div class="wave"><svg id="wave" viewBox="0 0 280 100" preserveAspectRatio="none"><path></path><path class="old"></path></svg><div id="waveTips"></div></div>
           <ul class="legend" id="legend"></ul>
         </article>
         <article class="hero">
@@ -80,16 +81,40 @@
 
     <section data-page="analytics" hidden>
       <div class="grid" id="heads"></div>
-      <div class="dark"><b id="chartTitle"></b><div class="chart" id="periodChart"></div></div>
+      <div class="card"><h2 id="chartTitle"></h2><div class="chart ink" id="periodChart"></div></div>
       <div class="grid plain" id="pays"></div>
+      <div class="grid plain" id="services"></div>
+      <div class="card">
+        <div class="filters">
+          <h2 id="heatTitle">Monthly time activity</h2>
+          <div class="tabs" id="heatKind"></div>
+          <select id="heatMonth" aria-label="Activity month"></select>
+        </div>
+        <div class="heat" id="salesHeat"></div>
+      </div>
+    </section>
+
+    <section data-page="missed" hidden>
+      <div class="grid" id="missedHeads"></div>
+      <div class="card"><h2>Hourly misses</h2><div class="chart ink" id="missedHours"></div>
+        <p class="keys"><i></i>Not in stock<i class="mid"></i>Price is high<i class="light"></i>Not interested</p></div>
+      <div class="card"><h2 id="missedHeatTitle">Time activity</h2><div class="heat" id="missedHeat"></div></div>
+      <ul id="missed"></ul>
+    </section>
+
+    <section data-page="staff" hidden>
+      <div class="tabs" id="staffTabs"></div>
+      <div class="filters">
+        <select id="person" aria-label="Employee"></select>
+        <div class="tabs" id="spans"></div>
+        <input id="staffDay" type="date" aria-label="Date">
+        <input id="staffTo" type="date" aria-label="To date">
+      </div>
+      <div id="staffBody"></div>
     </section>
 
     <section data-page="reports" hidden>
       <div class="card"><table><thead><tr><th>Date</th><th>Bills</th><th>Sale</th></tr></thead><tbody id="rows"></tbody></table></div>
-    </section>
-
-    <section data-page="missed" hidden>
-      <ul id="missed"></ul>
     </section>
 
     <section data-page="settings" hidden>
@@ -102,6 +127,7 @@
     </section>
   </div>
 </main>
-<script src="app.js?v=3"></script>
+<div id="tip" role="tooltip" hidden></div>
+<script src="app.js?v=4"></script>
 </body>
 </html>
