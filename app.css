@@ -57,7 +57,7 @@ header>div:first-child{margin-right:auto;min-width:0}
 .dark{flex:1}
 .chart{display:flex;align-items:flex-end;gap:8px;height:170px;margin-top:14px}
 .chart div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;font-size:10px;color:#aaa;text-align:center}
-.chart i{display:block;background:repeating-linear-gradient(to top,#fff 0 4px,transparent 4px 8px)}
+.chart i{display:block;background:#fff}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}
 .tabs button{background:none;color:#111;padding:9px 18px}
 .tabs button.on{background:#000;color:#fff}
@@ -71,13 +71,48 @@ th:last-child,td:last-child{text-align:right}
 li{display:flex;justify-content:space-between;gap:12px;border-radius:20px;padding:14px 18px;overflow-wrap:anywhere}
 li span{color:#6d6d72}
 #logout{margin-top:16px}
+nav em{font-style:normal}
+section>.card{margin-bottom:16px}
+.card .filters h2{margin:0 auto 0 0}
+.card .filters .tabs{margin:0}
+#staffTabs{margin-bottom:12px}
+#staffBody .card{margin-bottom:16px;overflow-x:auto}
+input[type=date]{padding:8px 14px}
+.empty{color:#6d6d72;padding:14px 0}
+.big+.files{margin:10px 0}
+.chart.ink{color:#111}
+.chart.ink span{color:#6d6d72}
+.chart.ink i{background:#000}
+.chart.ink i+i{margin-top:-8px}
+.chart i{border-radius:4px}
+.chart i.p1{background:#777!important}
+.chart i.p2{background:#c4c4c8!important}
+.chart div.future{background:#f0f0f2;border-radius:6px}
+.chart div[data-tip]:hover{opacity:.65}
+.chart span{min-height:1.4em;white-space:nowrap;align-self:center}
+.keys{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;margin-top:8px}
+.keys i{width:10px;height:10px;background:#000;margin-left:10px}
+.keys i.mid{background:#777}
+.keys i.light{background:#c4c4c8}
+.heat{display:grid;grid-template-columns:26px repeat(24,minmax(14px,1fr));gap:2px;overflow-x:auto;font-size:9px;color:#6d6d72;padding-bottom:6px}
+.heat .empty{grid-column:1/-1;font-size:14px}
+.heat span{white-space:nowrap;line-height:15px}
+.heat i{height:15px;border-radius:3px;background:#f1f1f4}
+.heat i.future{background:repeating-linear-gradient(45deg,#e4e4e7 0 2px,#f4f4f6 2px 4px)}
+.heat i:hover{outline:1.5px solid #000}
+.wave{position:relative}
+#waveTips{position:absolute;inset:0;display:flex}
+#waveTips i{flex:1}
+#tip{position:fixed;z-index:5;pointer-events:none;background:#fff;color:#111;border:1px solid #ddd;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px 14px;font-size:12px;white-space:pre-line;max-width:250px}
 @media(max-width:980px){.board{grid-template-columns:1fr 1fr}.flow,.team{grid-column:1/-1}}
 @media(max-width:760px){
 body{padding:0}
 #app{display:block;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:10px 10px 100px}
-nav{position:fixed;z-index:2;left:10px;right:10px;width:auto;bottom:calc(10px + env(safe-area-inset-bottom));flex-direction:row;padding:6px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+nav{position:fixed;z-index:2;left:10px;right:10px;width:auto;bottom:calc(10px + env(safe-area-inset-bottom));flex-direction:row;gap:0;padding:4px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
 .brand,.me{display:none}
-nav button{flex:1;flex-direction:column;gap:2px;padding:7px 2px;font-size:11px}
+nav button{flex:1;min-width:0;flex-direction:column;gap:1px;padding:5px 1px;font-size:10px;line-height:1.25}
+nav svg{width:17px;height:17px}
+nav em{display:none}
 .board{grid-template-columns:1fr}
 .team{grid-column:auto}
 .chip{display:none}
