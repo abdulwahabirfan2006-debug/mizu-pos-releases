@@ -3,7 +3,7 @@
 const SERVER = "https://vmaaemnrctlvacqhustc.supabase.co", KEY = "sb_publishable_QwoIbjLGRaIvdcf8amnuig_nqgPD9j3";
 const $ = id => document.getElementById(id);
 const demo = location.hostname === "localhost" && location.search === "?demo";
-let session = JSON.parse(localStorage.getItem("mizu-session") || "null"), report = null, range = "7 days";
+let session = JSON.parse(localStorage.getItem("mizu-session") || "null"), report = null, range = "Today";
 
 async function call(path, options = {}) {
   const headers = { apikey: KEY, "Content-Type": "application/json" };
@@ -47,11 +47,6 @@ async function load() {
 
 const money = n => "PKR " + Number(n || 0).toLocaleString("en-PK", { maximumFractionDigits: 0 });
 function el(tag, text, cls) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (cls) node.className = cls; return node; }
-function cards(into, t) {
-  into.replaceChildren(...[["Cash", t.cash], ["Card", t.card], ["Online", t.online], ["Unclassified", t.other], ["Discounts", t.discount]]
-    .map(([name, value]) => { const c = el("div", undefined, "card"); c.append(el("small", name), el("b", money(value))); return c; }));
-}
-
 function show() {
   signedIn();
   if (session) {
@@ -77,6 +72,7 @@ function show() {
     column.append(bar, el("span", d.k.slice(8)));
     return column;
   }));
+  pickers();
   showRange();
   const missed = data.missed || [];
   $("missed").replaceChildren(...(missed.length ? missed.map(m => {
@@ -111,28 +107,61 @@ function overview(days) {
     .map(([name, value]) => { const box = el("div"); box.append(el("small", name), el("b", value)); return box; }));
 }
 
+const RANGES = ["Today", "This month", "Last 3 months", "Last 6 months", "1 Year"];
+const monthName = (m, style) => new Date(2000, m - 1, 1).toLocaleDateString("en", { month: style });
+
+// The same periods as the PC app's Analytics, counted back from the chosen month and year. Rows are newest first.
+function period() {
+  const days = report.data.days || [], months = report.data.months || [];
+  const key = $("year").value + "-" + $("month").value, at = months.findIndex(m => m.k === key);
+  if (range === "Today") return days.slice(0, 1);
+  if (range === "1 Year") return months.filter(m => m.k.startsWith($("year").value));
+  if (at < 0) return [];
+  if (range === "This month") return at < 2 ? days.filter(d => d.k.startsWith(key)) : [months[at]];
+  return months.slice(at, at + (range === "Last 3 months" ? 3 : 6));
+}
+
+function pickers() {
+  const months = report.data.months || [], month = $("month").value, year = $("year").value;
+  if (!months.length) return;
+  const option = (value, text) => { const o = el("option", text); o.value = value; return o; };
+  $("month").replaceChildren(...Array.from({ length: 12 }, (_, i) => option(String(i + 1).padStart(2, "0"), monthName(i + 1, "long"))));
+  $("year").replaceChildren(...[...new Set(months.map(m => m.k.slice(0, 4)))].map(y => option(y, y)));
+  $("month").value = month || months[0].k.slice(5);
+  $("year").value = year || months[0].k.slice(0, 4);
+}
+
+function box(name, value) { const c = el("div", undefined, "card"); c.append(el("small", name), el("b", value)); return c; }
+
+function bars(into, rows) {
+  const list = rows.slice().reverse(), top = Math.max(1, ...list.map(r => r.net));
+  into.replaceChildren(...list.map(r => {
+    const column = el("div"), bar = el("i");
+    bar.style.height = Math.max(0, r.net / top * 100) + "%";
+    column.title = r.k + " " + money(r.net);
+    column.append(bar, el("span", r.k.length > 7 ? r.k.slice(8) : monthName(Number(r.k.slice(5)), "short")));
+    return column;
+  }));
+}
+
 function showRange() {
-  const data = report.data, monthly = range.includes("month") && range !== "This month";
-  const rows = range === "7 days" ? data.days.slice(0, 7)
-    : range === "30 days" ? data.days.slice(0, 30)
-    : range === "This month" ? data.days.filter(d => d.k.startsWith(data.days[0].k.slice(0, 7)))
-    : data.months.slice(0, range === "6 months" ? 6 : 12);
-  const total = {};
-  for (const key of ["net", "cash", "card", "online", "other", "discount", "bills"]) total[key] = rows.reduce((sum, r) => sum + r[key], 0);
-  cards($("rangeCards"), total);
-  const whole = el("div", undefined, "card");
-  whole.append(el("small", "Total sale"), el("b", money(total.net)));
-  $("rangeCards").prepend(whole);
-  $("rows").replaceChildren(...rows.filter(r => monthly ? r.bills || r.net : true).map(r => {
+  if (!report) return;
+  const rows = period();
+  $("heads").replaceChildren(box("Net sales", money(sum(rows, "net"))), box("Active bills", String(sum(rows, "bills"))), box("Discounts given", money(sum(rows, "discount"))));
+  $("pays").replaceChildren(...[["Cash", "cash"], ["Card", "card"], ["Online", "online"], ["Unclassified", "other"]].map(([name, key]) => box(name, money(sum(rows, key)))));
+  // The shop PC sends no hourly figures yet, so "Today" draws the last 7 days.
+  $("chartTitle").textContent = range === "Today" ? "Last 7 days" : range + " sales";
+  bars($("periodChart"), range === "Today" ? (report.data.days || []).slice(0, 7) : rows);
+  $("rows").replaceChildren(...rows.map(r => {
     const tr = el("tr");
     tr.append(el("td", r.k), el("td", String(r.bills)), el("td", money(r.net)));
     return tr;
   }));
   for (const button of $("ranges").children) button.classList.toggle("on", button.textContent === range);
 }
-
 function go(page) {
-  $("title").textContent = { today: "Management", reports: "Reports", missed: "Customer missed", settings: "Settings" }[page];
+  $("title").textContent = { today: "Home", analytics: "Analytics", reports: "Reports", missed: "Customer Missed", settings: "Settings" }[page];
+  $("filters").hidden = page !== "analytics" && page !== "reports";
   for (const section of document.querySelectorAll("section")) section.hidden = section.dataset.page !== page;
   for (const button of document.querySelectorAll("nav button")) button.classList.toggle("on", button.dataset.go === page);
 }
@@ -146,11 +175,12 @@ function demoReport() {
   return { updated_at: new Date().toISOString(), data: { shop: "Demo Shop", days, months, missed: [{ at: new Date().toISOString(), item: "Black hoodie", price: 3500, reason: "Price is high" }] } };
 }
 
-for (const name of ["7 days", "30 days", "This month", "6 months", "12 months"]) {
+for (const name of RANGES) {
   const button = el("button", name); button.type = "button";
-  button.onclick = () => { range = name; if (report) showRange(); };
+  button.onclick = () => { range = name; showRange(); };
   $("ranges").append(button);
 }
+$("month").onchange = $("year").onchange = showRange;
 for (const button of document.querySelectorAll("nav button")) button.onclick = () => go(button.dataset.go);
 $("refresh").onclick = load;
 $("logout").onclick = async () => { try { await call("/auth/v1/logout?scope=local", { method: "POST" }); } catch {} signedOut(); };
