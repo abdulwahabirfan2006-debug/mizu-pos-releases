@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://vmaaemnrctlvacqhustc.supabase.co">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0c0c0c">
+<meta name="theme-color" content="#dcdcde">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>MIZU Owner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
-<form id="login" hidden>
+<form id="login" class="card" hidden>
   <h1>MIZU Owner</h1>
   <p>Sign in with your MIZU account.</p>
   <input id="email" type="email" placeholder="Email" autocomplete="username" required>
@@ -23,46 +23,74 @@
 </form>
 
 <main id="app" hidden>
-  <header>
-    <div><h1 id="shop">MIZU</h1><small id="updated"></small></div>
-    <button id="refresh" type="button">Refresh</button>
-  </header>
-
-  <section data-page="today">
-    <div class="hero"><small>Today's sale</small><b id="net"></b><span id="bills"></span></div>
-    <div class="grid" id="todayCards"></div>
-    <h2>Last 14 days</h2>
-    <div class="chart" id="chart"></div>
-  </section>
-
-  <section data-page="reports" hidden>
-    <div class="tabs" id="ranges"></div>
-    <div class="grid" id="rangeCards"></div>
-    <table><thead><tr><th>Date</th><th>Bills</th><th>Sale</th></tr></thead><tbody id="rows"></tbody></table>
-  </section>
-
-  <section data-page="missed" hidden>
-    <h2>Customer missed</h2>
-    <ul id="missed"></ul>
-  </section>
-
-  <section data-page="settings" hidden>
-    <h2>Settings</h2>
-    <ul>
-      <li><span>Signed in</span><b id="who"></b></li>
-      <li><span>Shop</span><b id="shopName"></b></li>
-      <li><span>Plan</span><b id="plan"></b></li>
-    </ul>
-    <button id="logout" type="button">Sign out</button>
-  </section>
-
   <nav>
-    <button data-go="today" type="button">Today</button>
-    <button data-go="reports" type="button">Reports</button>
-    <button data-go="missed" type="button">Missed</button>
-    <button data-go="settings" type="button">Settings</button>
+    <div class="brand"><img src="icon.svg" alt=""><b>MIZU</b></div>
+    <button data-go="today" type="button"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
+    <button data-go="reports" type="button"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Reports</span></button>
+    <button data-go="missed" type="button"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 8l5 5M22 8l-5 5"/></svg><span>Missed</span></button>
+    <button data-go="settings" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span>Settings</span></button>
+    <div class="me"><i id="initial">M</i><small id="meName"></small></div>
   </nav>
+
+  <div class="content">
+    <header>
+      <div><h1 id="title">Management</h1><small id="shop">MIZU</small></div>
+      <div class="chip" id="updated"></div>
+      <button id="refresh" type="button" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/></svg></button>
+    </header>
+
+    <section data-page="today">
+      <div class="board">
+        <article class="flow">
+          <div class="line"><b id="day"></b><span class="pill">Today</span></div>
+          <div id="flow"></div>
+        </article>
+        <article class="card">
+          <h2>Sales trend</h2>
+          <div class="big" id="trend"></div>
+          <small>Last 7 days compared to the 7 before</small>
+          <svg id="wave" viewBox="0 0 280 100" preserveAspectRatio="none"><path></path><path class="old"></path></svg>
+          <ul class="legend" id="legend"></ul>
+        </article>
+        <article class="hero">
+          <small id="netLabel">Today's sale</small>
+          <b id="net"></b>
+          <span id="bills"></span>
+        </article>
+        <article class="card">
+          <h2>Customer missed</h2>
+          <ul class="files" id="latest"></ul>
+        </article>
+        <article class="team">
+          <div class="stats" id="stats"></div>
+          <div class="dark">
+            <b>Last 14 days</b>
+            <div class="chart" id="chart"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section data-page="reports" hidden>
+      <div class="tabs" id="ranges"></div>
+      <div class="grid" id="rangeCards"></div>
+      <div class="card"><table><thead><tr><th>Date</th><th>Bills</th><th>Sale</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+
+    <section data-page="missed" hidden>
+      <ul id="missed"></ul>
+    </section>
+
+    <section data-page="settings" hidden>
+      <ul>
+        <li><span>Signed in</span><b id="who"></b></li>
+        <li><span>Shop</span><b id="shopName"></b></li>
+        <li><span>Plan</span><b id="plan"></b></li>
+      </ul>
+      <button id="logout" type="button">Sign out</button>
+    </section>
+  </div>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
