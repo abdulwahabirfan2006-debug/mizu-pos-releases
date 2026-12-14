@@ -1,6 +1,6 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font:14px/1.4 "Helvetica Neue","Segoe UI",system-ui,sans-serif;color:#111;min-height:100vh;background:linear-gradient(135deg,#d3d3d5,#ececee 55%,#dcdcde) fixed;padding:14px}
+body{font:14px/1.4 "Helvetica Neue","Segoe UI",system-ui,sans-serif;color:#111;min-height:100vh;background:#fff;padding:14px}
 h1{font-size:30px;font-weight:400}
 h2{font-size:16px;font-weight:500;margin-bottom:6px}
 small{color:#6d6d72}
@@ -9,7 +9,13 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 button{font:inherit;border:0;border-radius:999px;padding:12px 22px;background:#000;color:#fff;cursor:pointer}
 input{font:inherit;padding:14px 18px;border:1px solid #ccc;border-radius:999px;background:#fff}
 .card,#app,li{background:rgba(255,255,255,.72);border:1px solid #fff;box-shadow:0 12px 34px rgba(0,0,0,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card,#app,li,nav,.chip,.pill{border:1px solid #e9e9ec}
 .card{border-radius:26px;padding:20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.filters .tabs{margin:0 auto 0 0}
+select{font:inherit;padding:9px 14px;border:1px solid #ddd;border-radius:999px;background:#fff}
+section>.dark{margin-bottom:16px}
+.grid.plain .card:first-child{background:rgba(255,255,255,.72);color:#111}
 #login{max-width:420px;margin:10vh auto 0;display:flex;flex-direction:column;gap:12px}
 #error{color:#b42318;min-height:1.4em}
 #app{display:flex;gap:18px;max-width:1240px;margin:0 auto;border-radius:36px;padding:14px;min-height:calc(100vh - 28px)}
